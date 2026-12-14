@@ -10,19 +10,28 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 function resolveSafeBasePath(): string {
   if (process.env.GITHUB_ACTIONS === 'true') {
-    return process.env.VITE_BASE_PATH || '/';
+    const ghRaw = (process.env.VITE_BASE_PATH || '').trim();
+    const ghClean = ghRaw.replace(/^\/+|\/+$/g, '');
+    if (!ghClean || /^[-_.~]+$/.test(ghClean) || /^(?:none|null|undefined|false|empty|n\/a|na)$/i.test(ghClean)) {
+      return '/';
+    }
+    return ghRaw.startsWith('/') ? (ghRaw.endsWith('/') ? ghRaw : `${ghRaw}/`) : `/${ghClean}/`;
   }
-  const raw = (process.env.VITE_BASE_PATH || '').trim();
+  const raw = (process.env.VITE_BASE_PATH || '').trim().replace(/^['"]+|['"]+$/g, '').trim();
+  const strippedSlashes = raw.replace(/^\/+|\/+$/g, '');
   if (
     !raw ||
+    !strippedSlashes ||
+    /^[-_.~—–]+$/.test(strippedSlashes) ||
+    /^(?:none|null|undefined|false|empty|default|n\/a|na)$/i.test(strippedSlashes) ||
     /^https?:\/\//i.test(raw) ||
     raw.includes('github.io') ||
-    raw === '/PRIZEFORDICE/' ||
-    raw === '/PRIZEFORDICE'
+    /^PRIZEFORDICE/i.test(strippedSlashes) ||
+    !/^[a-z0-9][a-z0-9/_-]*$/i.test(strippedSlashes)
   ) {
     return '/';
   }
-  return raw.startsWith('/') ? raw : `/${raw}`;
+  return `/${strippedSlashes}/`;
 }
 
 export default defineConfig(() => {

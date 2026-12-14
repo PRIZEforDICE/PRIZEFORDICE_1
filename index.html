@@ -173,7 +173,7 @@
           try {
             var u = new URL(urlStr, window.location.origin);
             if (u.origin !== window.location.origin) return false;
-            return u.pathname.indexOf('/src/') === 0 || u.pathname.indexOf('/assets/') === 0 || u.pathname.indexOf('/node_modules/') === 0;
+            return u.pathname.indexOf('/src/') === 0 || u.pathname.indexOf('/assets/') !== -1 || u.pathname.indexOf('/node_modules/') === 0;
           } catch (e) {
             return false;
           }
