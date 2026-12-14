@@ -61,5 +61,110 @@
   <body class="antialiased selection:bg-[#6D4AFF]/20 selection:text-[#4930A8] dark:selection:text-[#D5C9FF]">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <script>
+      (function () {
+        var root = document.getElementById('root');
+        if (!root) return;
+        var mounted = root.childElementCount > 0;
+        var timer = null;
+        var obs = null;
+
+        function cleanup() {
+          if (mounted) return;
+          mounted = true;
+          if (timer) clearTimeout(timer);
+          if (obs) obs.disconnect();
+          window.removeEventListener('error', onEarlyFailure, true);
+          window.removeEventListener('unhandledrejection', onEarlyFailure, true);
+        }
+
+        function resetCachesAndReload() {
+          var tasks = [];
+          try {
+            if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+              tasks.push(
+                navigator.serviceWorker.getRegistrations().then(function (regs) {
+                  return Promise.all(regs.map(function (r) { return r.unregister(); }));
+                })
+              );
+            }
+            if ('caches' in window && caches.keys) {
+              tasks.push(
+                caches.keys().then(function (keys) {
+                  return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+                })
+              );
+            }
+          } catch (e) {}
+          Promise.all(tasks).finally(function () {
+            window.location.reload();
+          });
+        }
+
+        function renderFallback(detail) {
+          if (!root || root.childElementCount > 0) return;
+          var box = document.createElement('div');
+          box.setAttribute('data-pfd-boot-fallback', '1');
+          box.style.cssText = 'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#F7F6FC;color:#22212A;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;text-align:center;';
+          var card = document.createElement('div');
+          card.style.cssText = 'max-width:420px;width:100%;background:#FFFFFF;border:1px solid #E6E3EF;border-radius:20px;padding:28px 24px;box-shadow:0 20px 48px -20px rgba(20,18,28,0.12);';
+          var title = document.createElement('h1');
+          title.textContent = 'กำลังโหลดหน้าเว็บไซต์ไม่สำเร็จ';
+          title.style.cssText = 'margin:0 0 8px;font-size:20px;font-weight:700;';
+          var desc = document.createElement('p');
+          desc.textContent = detail || 'กรุณากดโหลดหน้าใหม่อีกครั้ง หากยังมีปัญหาให้ลองล้างแคชแล้วโหลดใหม่';
+          desc.style.cssText = 'margin:0 0 18px;font-size:14px;color:#5E5B6B;line-height:1.6;';
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.textContent = 'โหลดหน้าใหม่';
+          btn.style.cssText = 'border:0;border-radius:999px;padding:10px 22px;background:#6D4AFF;color:#FFFFFF;font-size:14px;font-weight:600;cursor:pointer;';
+          btn.onclick = resetCachesAndReload;
+          card.appendChild(title);
+          card.appendChild(desc);
+          card.appendChild(btn);
+          box.appendChild(card);
+          root.appendChild(box);
+        }
+
+        function onEarlyFailure(ev) {
+          if (mounted || root.childElementCount > 0) {
+            cleanup();
+            return;
+          }
+          var target = ev && ev.target;
+          var isScriptOrModuleErr =
+            (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) ||
+            (ev && ev.message && /module|import|syntaxerror|chunk|dynamically/i.test(String(ev.message)));
+          if (!isScriptOrModuleErr && ev && ev.type === 'error' && !ev.error) return;
+          try {
+            if (!window.sessionStorage.getItem('pfd_boot_recover_once')) {
+              window.sessionStorage.setItem('pfd_boot_recover_once', '1');
+              resetCachesAndReload();
+              return;
+            }
+          } catch (e) {}
+          cleanup();
+          renderFallback();
+        }
+
+        if (!mounted && typeof MutationObserver !== 'undefined') {
+          obs = new MutationObserver(function () {
+            if (root.childElementCount > 0 && !root.querySelector('[data-pfd-boot-fallback]')) {
+              cleanup();
+              try { window.sessionStorage.removeItem('pfd_boot_recover_once'); } catch (e) {}
+            }
+          });
+          obs.observe(root, { childList: true });
+        }
+
+        window.addEventListener('error', onEarlyFailure, true);
+        window.addEventListener('unhandledrejection', onEarlyFailure, true);
+        timer = setTimeout(function () {
+          if (!mounted && root.childElementCount === 0) {
+            renderFallback('การเชื่อมต่อใช้เวลานานกว่าปกติ กรุณากดโหลดหน้าใหม่อีกครั้ง');
+          }
+        }, 12000);
+      })();
+    </script>
   </body>
 </html>

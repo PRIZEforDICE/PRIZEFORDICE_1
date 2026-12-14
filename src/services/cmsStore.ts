@@ -512,8 +512,13 @@ export const cmsStore = {
   async hydrateTranslations(options?: { force?: boolean }): Promise<boolean> {
     if (translationsHydrateInFlight) return translationsHydrateInFlight;
     const localMeta = readLocalMeta();
-    const hasLocal =
-      typeof window !== 'undefined' && window.localStorage.getItem(KEYS.cmsTranslations) !== null;
+    let hasLocal = false;
+    try {
+      hasLocal =
+        typeof window !== 'undefined' && window.localStorage.getItem(KEYS.cmsTranslations) !== null;
+    } catch {
+      hasLocal = false;
+    }
     if (hasLocal && !options?.force && translationsSyncedThisSession && (localMeta.cmsTranslations || 0) > 0) {
       return true;
     }

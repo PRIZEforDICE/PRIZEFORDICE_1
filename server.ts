@@ -8422,7 +8422,7 @@ async function startServer() {
           }
           const patched = transformed.code.replace(
             /let wsTransport = createWebSocketModuleRunnerTransport\(\{[\s\S]*?\}\);/,
-            'const wsTransport = { async connect() {}, async disconnect() {}, send() {} };'
+            'let wsTransport = { async connect() {}, async disconnect() {}, send() {} };'
           );
           safeSetHeader(res, 'Content-Type', 'application/javascript; charset=utf-8');
           safeSetHeader(res, 'Cache-Control', 'no-cache');

@@ -27,14 +27,21 @@ self.addEventListener('install', () => {
 });
 
 self.addEventListener('activate', (event: any) => {
+  const tasks: Promise<unknown>[] = [];
   // Disable navigationPreload so reverse proxies/cold-start servers do not stall or abort preload early
   if (self.registration?.navigationPreload) {
     const np = self.registration.navigationPreload as unknown as {
       disable?: () => Promise<void>;
     };
     if (typeof np.disable === 'function') {
-      event.waitUntil(np.disable().catch(() => {}));
+      tasks.push(np.disable().catch(() => {}));
     }
+  }
+  if (typeof caches !== 'undefined') {
+    tasks.push(caches.delete('pfd-nav-shell-v1').catch(() => {}));
+  }
+  if (tasks.length > 0 && typeof event?.waitUntil === 'function') {
+    event.waitUntil(Promise.all(tasks));
   }
 });
 
