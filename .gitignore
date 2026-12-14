@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+data/fan-members.json
+data/fan-moderation.json
+data/uploads/
+public/uploads/
+server.bundle.mjs
+

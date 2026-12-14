@@ -1,0 +1,6 @@
+{
+  "name": "PRIZE FOR DICE",
+  "description": "#DICEFORPRIZE เว็บไซต์ที่จัดขึ้นเพื่อประชาสัมพันธ์ข่าวสาร เพื่อให้แฟนคลับรู้จัก DICE มากขึ้น",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

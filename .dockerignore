@@ -1,0 +1,12 @@
+node_modules
+dist
+build
+.git
+.env
+.env.*
+!.env.example
+data/fan-members.json
+data/fan-moderation.json
+data/uploads
+public/uploads
+*.log

@@ -1,0 +1,57 @@
+{
+  "ja": {
+    "สวัสดี": "こんにちは"
+  },
+  "id": {
+    "Search": "Cari",
+    "News": "Berita",
+    "ROADMAP": "PETA JALAN",
+    "About": "Tentang",
+    "Contact": "Kontak",
+    "About DICE": "Tentang DICE",
+    "Information": "Informasi",
+    "Extension": "Ekstensi",
+    "DICE CHART": "TANGGA LAGU DICE",
+    "DICE LIVE COUNT": "HITUNGAN LANGSUNG DICE",
+    "TrendsXDICE": "TrendsXDICE",
+    "Copyright © 2026 prizefordice.com. All Rights Reserved.": "Hak Cipta © 2026 prizefordice.com. Seluruh Hak Cipta Dilindungi.",
+    "Terms of Service": "Ketentuan Layanan",
+    "Privacy Policy": "Kebijakan Privasi",
+    "Help": "Bantuan",
+    "Cookie Settings": "Pengaturan Cookie",
+    "PRIZEFORDICE": "PRIZEFORDICE",
+    "prizefordice_th": "prizefordice_th",
+    "PRIZEFORDICE.COM is an independent fan-made website and is not affiliated with, endorsed by, or officially associated with DICE or their management. All rights to third-party content belong to their respective owners.": "PRIZEFORDICE.COM adalah situs web independen buatan penggemar dan tidak berafiliasi dengan, didukung oleh, atau terkait secara resmi dengan DICE maupun manajemen mereka. Seluruh hak atas konten pihak ketiga dimiliki oleh masing-masing pemiliknya.",
+    "Last updated: December 3, 2026": "Terakhir diperbarui: 3 Desember 2026",
+    "· จดหมายถึงSONRAY": "· จดหมายถึงSONRAY",
+    "· Admin": "· Admin",
+    "Admin Preview (Pre-Launch Active)": "Pratinjau Admin (Pra-Peluncuran Aktif)",
+    "Countdown": "Hitung Mundur",
+    "Admin": "Admin"
+  },
+  "zh": {
+    "DICE SOCIAL UPDATE · REAL-TIME FEED": "DICE 社交动态 · 实时信息流",
+    "Live Sync": "实时同步",
+    "Live X, TikTok & Instagram feed across DICE, DICERED, DICEBLUE, and all 10 members.": "涵盖 DICE、DICERED、DICEBLUE 及全部 10 位成员的 X、TikTok 与 Instagram 实时动态。",
+    "Refresh Feed": "刷新动态",
+    "ตรวจสอบและซิงก์ฟีดล่าสุดแล้ว (พบโพสต์ใหม่ 0 รายการ)": "已检查并同步最新动态（发现 0 条新帖子）",
+    "All (13)": "全部 (13)",
+    "MIN (มิน)": "MIN (มิน)",
+    "ALEX (อเล็กซ์)": "ALEX (อเล็กซ์)",
+    "JAY (เจย์)": "JAY (เจย์)",
+    "APO (อาโป)": "APO (อาโป)",
+    "JISANG (จีซัง)": "JISANG (จีซัง)",
+    "OBO (โอโบ)": "OBO (โอโบ)",
+    "CHEESE (ชีส)": "CHEESE (ชีส)",
+    "MADDOC (แมดดอค)": "MADDOC (แมดดอค)",
+    "OTTO (อ๊อตโต้)": "OTTO (อ๊อตโต้)",
+    "FRAME (เฟรม)": "FRAME (เฟรม)",
+    "All Platforms": "全部平台",
+    "No social updates in this filter yet": "当前筛选条件下暂无社交动态",
+    "New posts added via real-time sync or Admin will appear here automatically without refreshing.": "通过实时同步或管理员添加的新帖子将自动显示在此处，无需刷新。",
+    "Check for New Posts": "检查新帖子"
+  },
+  "en": {
+    "ตารางงานคอนเสิร์ตพิเศษในสัปดาห์หน้า": "Special concert schedule for next week"
+  }
+}

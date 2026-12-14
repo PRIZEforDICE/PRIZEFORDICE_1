@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="th">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>ออฟไลน์ · PRIZE FOR DICE</title>
+    <meta name="theme-color" content="#6F35B5" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/pwa-192x192.png" />
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #ffffff;
+        --card: #f8f6ff;
+        --border: #e2dcff;
+        --text: #22212a;
+        --muted: #6e6a7c;
+        --accent: #6f35b5;
+        --accent-hover: #5b289a;
+        --accent-soft: #efeaff;
+        --accent-soft-text: #4930a8;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d0c12;
+          --card: #15131e;
+          --border: #2f274b;
+          --text: #f4f3f8;
+          --muted: #a19db2;
+          --accent: #7f4bd0;
+          --accent-hover: #6f35b5;
+          --accent-soft: #241c42;
+          --accent-soft-text: #d5c9ff;
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100dvh;
+        background-color: var(--bg);
+        color: var(--text);
+        font-family: "IBM Plex Sans Thai", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      }
+
+      body {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: max(20px, env(safe-area-inset-top)) 20px max(24px, env(safe-area-inset-bottom));
+      }
+
+      .card {
+        width: 100%;
+        max-width: 440px;
+        border-radius: 24px;
+        background: var(--card);
+        border: 1px solid var(--border);
+        padding: 32px 24px;
+        text-align: center;
+        box-shadow: 0 20px 50px -16px rgba(111, 53, 181, 0.22);
+      }
+
+      .logo-box {
+        width: 84px;
+        height: 84px;
+        margin: 0 auto 18px;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .logo-box img {
+        width: 100%;
+        height: 100%;
+        object-fit: contain;
+        display: block;
+      }
+
+      .kicker {
+        margin: 0 0 8px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      h1 {
+        margin: 0 0 10px;
+        font-size: 22px;
+        line-height: 1.3;
+        font-weight: 700;
+      }
+
+      p {
+        margin: 0 0 22px;
+        font-size: 14px;
+        line-height: 1.65;
+        color: var(--muted);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+      }
+
+      .btn {
+        appearance: none;
+        border: none;
+        border-radius: 999px;
+        min-height: 44px;
+        padding: 10px 22px;
+        font-family: inherit;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        transition: background-color 160ms ease, transform 160ms ease;
+      }
+
+      .btn:active {
+        transform: scale(0.98);
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      .btn-primary:hover {
+        background: var(--accent-hover);
+      }
+
+      .btn-secondary {
+        background: var(--accent-soft);
+        color: var(--accent-soft-text);
+        border: 1px solid var(--border);
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card" role="main">
+      <div class="logo-box">
+        <img src="/pwa-192x192.png" alt="PRIZE FOR DICE" />
+      </div>
+      <p class="kicker" id="status-kicker">OFFLINE MODE</p>
+      <h1 id="status-heading">ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้</h1>
+      <p id="status-desc">
+        ขณะนี้อุปกรณ์ของคุณออฟไลน์อยู่ กรุณาตรวจสอบสัญญาณ Wi-Fi หรืออินเทอร์เน็ตมือถือ
+        เพื่อโหลดข้อมูลข่าวสาร ตารางงาน #DICESCHEDULE และแกลเลอรีล่าสุดของวง DICE
+      </p>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" onclick="window.location.reload()">
+          ลองโหลดใหม่อีกครั้ง
+        </button>
+        <a href="/" class="btn btn-secondary">กลับหน้าหลัก</a>
+      </div>
+    </main>
+    <script>
+      (function () {
+        var kickerEl = document.getElementById('status-kicker');
+        var headingEl = document.getElementById('status-heading');
+        var descEl = document.getElementById('status-desc');
+        var healthTimer = null;
+
+        function updateUiMode() {
+          var isOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false;
+          if (isOnline) {
+            document.title = 'กำลังเชื่อมต่อเซิร์ฟเวอร์ · PRIZE FOR DICE';
+            if (kickerEl) kickerEl.textContent = 'RECONNECTING';
+            if (headingEl) headingEl.textContent = 'เซิร์ฟเวอร์กำลังตอบสนองช้า';
+            if (descEl) {
+              descEl.textContent =
+                'อินเทอร์เน็ตของคุณเชื่อมต่ออยู่ แต่เซิร์ฟเวอร์อาจกำลังเริ่มต้นระบบชั่วคราว ระบบกำลังลองเชื่อมต่อให้อัตโนมัติ...';
+            }
+          } else {
+            document.title = 'ออฟไลน์ · PRIZE FOR DICE';
+            if (kickerEl) kickerEl.textContent = 'OFFLINE MODE';
+            if (headingEl) headingEl.textContent = 'ไม่สามารถเชื่อมต่ออินเทอร์เน็ตได้';
+            if (descEl) {
+              descEl.textContent =
+                'ขณะนี้อุปกรณ์ของคุณออฟไลน์อยู่ กรุณาตรวจสอบสัญญาณ Wi-Fi หรืออินเทอร์เน็ตมือถือ เพื่อโหลดข้อมูลข่าวสาร ตารางงาน #DICESCHEDULE และแกลเลอรีล่าสุดของวง DICE';
+            }
+          }
+        }
+
+        function probeHealthAndReload() {
+          if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+          var ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+          var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 4000) : null;
+          fetch('/api/health', {
+            cache: 'no-store',
+            signal: ctrl ? ctrl.signal : undefined,
+          })
+            .then(function (res) {
+              if (res && res.ok) {
+                window.location.reload();
+              }
+            })
+            .catch(function () {})
+            .finally(function () {
+              if (timer) clearTimeout(timer);
+            });
+        }
+
+        updateUiMode();
+        probeHealthAndReload();
+        healthTimer = setInterval(probeHealthAndReload, 2500);
+
+        window.addEventListener('online', function () {
+          updateUiMode();
+          probeHealthAndReload();
+        });
+        window.addEventListener('offline', function () {
+          updateUiMode();
+        });
+        window.addEventListener('pagehide', function () {
+          if (healthTimer) clearInterval(healthTimer);
+        });
+      })();
+    </script>
+  </body>
+</html>
