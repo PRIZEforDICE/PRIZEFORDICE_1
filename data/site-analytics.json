@@ -1,12 +1,12 @@
 {
-  "totalPageviews": 3,
+  "totalPageviews": 5,
   "daily": {
-    "2026-12-14": 3
+    "2026-12-14": 5
   },
   "paths": {
-    "/": 1,
+    "/": 3,
     "/gallery": 1,
     "/little-galaxy": 1
   },
-  "updatedAt": 1797263491307
+  "updatedAt": 1797265297918
 }

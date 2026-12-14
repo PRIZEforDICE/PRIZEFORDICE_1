@@ -65,9 +65,23 @@
       (function () {
         var root = document.getElementById('root');
         if (!root) return;
-        var mounted = root.childElementCount > 0;
+        var mounted = root.childElementCount > 0 && !root.querySelector('[data-pfd-boot-fallback]');
         var timer = null;
         var obs = null;
+
+        function isAppMounted() {
+          if (!root) return false;
+          for (var i = 0; i < root.children.length; i++) {
+            if (!root.children[i].hasAttribute('data-pfd-boot-fallback')) return true;
+          }
+          return false;
+        }
+
+        function removeFallback() {
+          if (!root) return;
+          var fb = root.querySelector('[data-pfd-boot-fallback]');
+          if (fb && fb.parentNode) fb.parentNode.removeChild(fb);
+        }
 
         function cleanup() {
           if (mounted) return;
@@ -76,6 +90,7 @@
           if (obs) obs.disconnect();
           window.removeEventListener('error', onEarlyFailure, true);
           window.removeEventListener('unhandledrejection', onEarlyFailure, true);
+          removeFallback();
         }
 
         function resetCachesAndReload() {
@@ -101,8 +116,29 @@
           });
         }
 
-        function renderFallback(detail) {
-          if (!root || root.childElementCount > 0) return;
+        function reportEarlyBootError(msg, stack) {
+          try {
+            var body = JSON.stringify({
+              message: String(msg || 'Boot error').slice(0, 400),
+              stack: stack ? String(stack).slice(0, 1200) : undefined,
+              path: window.location.pathname || '/',
+              source: 'boot-guard',
+            });
+            if (navigator.sendBeacon) {
+              navigator.sendBeacon('/api/client-errors', new Blob([body], { type: 'application/json' }));
+            } else if (window.fetch) {
+              window.fetch('/api/client-errors', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                keepalive: true,
+                body: body,
+              }).catch(function () {});
+            }
+          } catch (e) {}
+        }
+
+        function renderFallback(detail, code) {
+          if (!root || isAppMounted() || root.querySelector('[data-pfd-boot-fallback]')) return;
           var box = document.createElement('div');
           box.setAttribute('data-pfd-boot-fallback', '1');
           box.style.cssText = 'min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#F7F6FC;color:#22212A;font-family:"IBM Plex Sans Thai",system-ui,sans-serif;text-align:center;';
@@ -122,34 +158,88 @@
           card.appendChild(title);
           card.appendChild(desc);
           card.appendChild(btn);
+          if (code) {
+            var meta = document.createElement('p');
+            meta.textContent = String(code).slice(0, 140);
+            meta.style.cssText = 'margin:14px 0 0;font-size:11px;color:#8D899C;word-break:break-word;';
+            card.appendChild(meta);
+          }
           box.appendChild(card);
           root.appendChild(box);
         }
 
+        function isSameOriginAppUrl(urlStr) {
+          if (!urlStr) return false;
+          try {
+            var u = new URL(urlStr, window.location.origin);
+            if (u.origin !== window.location.origin) return false;
+            return u.pathname.indexOf('/src/') === 0 || u.pathname.indexOf('/assets/') === 0 || u.pathname.indexOf('/node_modules/') === 0;
+          } catch (e) {
+            return false;
+          }
+        }
+
         function onEarlyFailure(ev) {
-          if (mounted || root.childElementCount > 0) {
+          if (mounted || isAppMounted()) {
             cleanup();
             return;
           }
           var target = ev && ev.target;
-          var isScriptOrModuleErr =
-            (target && (target.tagName === 'SCRIPT' || target.tagName === 'LINK')) ||
-            (ev && ev.message && /module|import|syntaxerror|chunk|dynamically/i.test(String(ev.message)));
-          if (!isScriptOrModuleErr && ev && ev.type === 'error' && !ev.error) return;
-          try {
-            if (!window.sessionStorage.getItem('pfd_boot_recover_once')) {
-              window.sessionStorage.setItem('pfd_boot_recover_once', '1');
-              resetCachesAndReload();
+          // Ignore <link>, <img>, <video>, or third-party <script> (e.g. fonts, CDN helpers, extensions)
+          if (target && target !== window && target !== document) {
+            if (target.tagName !== 'SCRIPT') return;
+            var src = target.getAttribute ? (target.getAttribute('src') || target.src) : target.src;
+            if (!isSameOriginAppUrl(src)) return;
+            reportEarlyBootError('Entry script failed: ' + src);
+            try {
+              if (!window.sessionStorage.getItem('pfd_boot_recover_once')) {
+                window.sessionStorage.setItem('pfd_boot_recover_once', '1');
+                resetCachesAndReload();
+                return;
+              }
+            } catch (e) {}
+            renderFallback(undefined, 'Script load failed');
+            return;
+          }
+
+          if (ev && ev.type === 'unhandledrejection') {
+            var reason = ev.reason;
+            var rMsg = reason && reason.message ? String(reason.message) : String(reason || '');
+            if (!/failed to fetch dynamically imported module|importing a module script failed|error loading dynamically imported module|outdated optimize dep/i.test(rMsg)) {
               return;
             }
-          } catch (e) {}
-          cleanup();
-          renderFallback();
+            reportEarlyBootError(rMsg, reason && reason.stack);
+            try {
+              if (!window.sessionStorage.getItem('pfd_boot_recover_once')) {
+                window.sessionStorage.setItem('pfd_boot_recover_once', '1');
+                resetCachesAndReload();
+                return;
+              }
+            } catch (e) {}
+            renderFallback(undefined, rMsg);
+            return;
+          }
+
+          if (ev && ev.type === 'error') {
+            var filename = ev.filename ? String(ev.filename) : '';
+            var msg = ev.message ? String(ev.message) : '';
+            var fromApp = filename ? isSameOriginAppUrl(filename) : /module|import|syntaxerror|chunk|dynamically|outdated optimize dep/i.test(msg);
+            if (!fromApp) return;
+            reportEarlyBootError(msg || 'Runtime boot error', (ev.error && ev.error.stack) || filename);
+            try {
+              if (!window.sessionStorage.getItem('pfd_boot_recover_once')) {
+                window.sessionStorage.setItem('pfd_boot_recover_once', '1');
+                resetCachesAndReload();
+                return;
+              }
+            } catch (e) {}
+            renderFallback(undefined, msg);
+          }
         }
 
         if (!mounted && typeof MutationObserver !== 'undefined') {
           obs = new MutationObserver(function () {
-            if (root.childElementCount > 0 && !root.querySelector('[data-pfd-boot-fallback]')) {
+            if (isAppMounted()) {
               cleanup();
               try { window.sessionStorage.removeItem('pfd_boot_recover_once'); } catch (e) {}
             }
@@ -160,10 +250,10 @@
         window.addEventListener('error', onEarlyFailure, true);
         window.addEventListener('unhandledrejection', onEarlyFailure, true);
         timer = setTimeout(function () {
-          if (!mounted && root.childElementCount === 0) {
+          if (!mounted && !isAppMounted()) {
             renderFallback('การเชื่อมต่อใช้เวลานานกว่าปกติ กรุณากดโหลดหน้าใหม่อีกครั้ง');
           }
-        }, 12000);
+        }, 20000);
       })();
     </script>
   </body>

@@ -36,6 +36,7 @@ export default defineConfig(() => {
         srcDir: 'src',
         filename: 'sw.ts',
         registerType: 'autoUpdate',
+        useCredentials: true,
         includeAssets: [
           'favicon.ico',
           'favicon-48x48.png',
@@ -137,6 +138,7 @@ export default defineConfig(() => {
         '@supabase/supabase-js',
         'firebase/app',
         'firebase/auth',
+        'zustand',
       ],
     },
     build: {

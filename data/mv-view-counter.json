@@ -1,7 +1,7 @@
 {
   "autoDiscoveredOnce": false,
   "discoveryVersion": 0,
-  "lastCheckedAt": "2026-12-14T15:51:27.848Z",
+  "lastCheckedAt": "2026-12-14T16:23:15.511Z",
   "lastSuccessAt": null,
   "lastError": "YOUTUBE_API_KEY ยังไม่ได้ตั้งค่าใน Environment Variables",
   "tracks": [],
